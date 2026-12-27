@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediBridge AI: read a prescription in your language</title>
+<meta name="description" content="Upload a prescription photo or PDF and get it in English, Hindi or French, with points to check with your pharmacist.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/fonts/atkinson-hyperlegible/400.css">
+<link rel="stylesheet" href="/fonts/atkinson-hyperlegible/700.css">
+<link rel="stylesheet" href="/fonts/caveat/600.css">
+<link rel="stylesheet" href="/fonts/noto-sans-devanagari/400.css">
+<link rel="stylesheet" href="/fonts/noto-sans-devanagari/700.css">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="hero">
+  <div class="capsules" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="intro">
+      <p class="brand"><img src="/favicon.svg" alt="" width="28" height="28">MediBridge AI</p>
+      <h1>Read your prescription in your own language</h1>
+      <p class="lead">Upload a photo or PDF. Get each medicine laid out clearly, with anything unreadable marked for your pharmacist.</p>
+      <div class="actions">
+        <a class="button primary" href="#upload">Upload a prescription</a>
+        <button class="button ghost" type="button" data-sample>See a sample report</button>
+      </div>
+    </div>
+
+    <figure class="demo">
+      <div class="pad">
+        <div class="pad-head"><span class="rx-mark">℞</span><span>Sample only</span></div>
+        <ul class="scribble">
+          <li><span class="hand">Tab. Paracetamol 500 mg 1-1-1 × 3d</span><span class="clear" data-demo="0"></span></li>
+          <li><span class="hand">Tab. Cetirizine 10 mg HS × 5d</span><span class="clear" data-demo="1"></span></li>
+          <li><span class="hand smudge">Syp. <i>~~~~~</i> 5 ml BD</span><span class="clear warn" data-demo="2"></span></li>
+        </ul>
+        <div class="beam" aria-hidden="true"></div>
+      </div>
+      <figcaption class="demo-langs" role="group" aria-label="Preview language">
+        <button type="button" data-preview="en" aria-pressed="true">English</button>
+        <button type="button" data-preview="hi" aria-pressed="false">हिन्दी</button>
+        <button type="button" data-preview="fr" aria-pressed="false">Français</button>
+      </figcaption>
+    </figure>
+  </div>
+  <svg class="pulse" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1000" d="M0 45H250l18-12 16 12h40l14 18 22-58 20 62 14-22h50l24-16 26 16H760l18-12 16 12h40l14 18 22-58 20 62 14-22h362"/></svg>
+</header>
+
+<main>
+  <section id="upload" class="wrap section">
+    <h2>Add your prescription</h2>
+    <p class="note" id="privacy">Your file is sent to Google Gemini to be read and is not saved by this site. Free Gemini tiers may use it to improve Google's products, so cover names and other private details first.</p>
+    <form id="form">
+      <label class="drop" id="drop">
+        <input type="file" name="file" id="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+        <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><path d="M16 6h22l12 12v40H16z" fill="#fff" stroke="currentColor" stroke-width="3"/><path d="M38 6v12h12" fill="none" stroke="currentColor" stroke-width="3"/><path class="arrow" d="M32 48V28m-8 8 8-8 8 8" fill="none" stroke="#f2625a" stroke-width="4" stroke-linecap="round"/></svg>
+        <strong id="file-name">Choose a file or drop it here</strong>
+        <span>JPG, PNG, WEBP or PDF, up to 8 MB</span>
+        <img id="thumb" alt="Preview of your file" hidden>
+      </label>
+      <div class="controls">
+        <fieldset>
+          <legend>Report language</legend>
+          <label><input type="radio" name="language" value="en" checked><span>English</span></label>
+          <label><input type="radio" name="language" value="hi"><span>हिन्दी</span></label>
+          <label><input type="radio" name="language" value="fr"><span>Français</span></label>
+        </fieldset>
+        <button class="button primary" type="submit" id="go">Read prescription</button>
+      </div>
+      <p class="error" id="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <section class="wrap section">
+    <div class="pipeline" id="pipeline" data-step="idle">
+      <div class="station" data-station="read">
+        <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36"/><path d="M14 40s10-17 26-17 26 17 26 17-10 17-26 17-26-17-26-17z"/><circle class="iris" cx="40" cy="40" r="8"/></svg>
+        <h3>Reader agent</h3>
+        <p>Copies every medicine as written and translates the instructions.</p>
+      </div>
+      <div class="track" aria-hidden="true"><span class="traveller"></span></div>
+      <div class="station" data-station="review">
+        <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36"/><path d="M40 16l20 8v14c0 13-8 22-20 27-12-5-20-14-20-27V24z"/><path class="iris" d="M31 40l7 7 13-14"/></svg>
+        <h3>Safety agent</h3>
+        <p>Lists what to confirm with a pharmacist. It never changes a dose.</p>
+      </div>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="wrap section" id="report" hidden tabindex="-1" aria-label="Prescription report"></section>
+</main>
+
+<footer class="wrap">
+  <p>MediBridge AI is a study project, not a medical device. It can misread handwriting. Always follow your doctor and pharmacist.</p>
+</footer>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
