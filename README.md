@@ -78,7 +78,7 @@ The free plan sleeps when idle, so the first visit can take about a minute.
 | `N8N_WEBHOOK_SECRET` | none | Must match on the website and n8n |
 | `GEMINI_API_KEY` | none | On n8n: required. On the website: optional stand-in |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Website only: model used first |
-| `GEMINI_FALLBACK_MODEL` | `gemini-3.8-flash` | Website only: used if the first fails |
+| `GEMINI_FALLBACK_MODEL` | `gemini-3.5-flash-lite` | Website only: used if the first fails |
 | `DAILY_LIMIT` | `100` | Reports per day for the whole site |
 | `HOURLY_LIMIT` | `20` | Reports per visitor per hour |
 

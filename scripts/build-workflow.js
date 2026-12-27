@@ -58,11 +58,11 @@ function agent({ key, title, y, prompt, schema, parts }) {
   const main = gemini(`${title} agent (Gemini)`, [660, y], 'gemini-3.5-flash-lite');
   const retry = setBody(`${title}: reuse request`, [880, y + 140],
     `JSON.stringify({ body: $('${title}: build request').first().json.body })`);
-  const backup = gemini(`${title} backup model`, [1100, y + 140], 'gemini-3.8-flash');
+  const backup = gemini(`${title} backup model`, [1100, y + 140], 'gemini-3.5-flash-lite');
   const ok = respond(`${title}: send answer`, [1320, y], 200, '={{ JSON.stringify($json) }}');
   const failed = respond(`${title}: send error`, [1320, y + 280], '={{ Number($json.error?.status) || 502 }}',
-    '={{ JSON.stringify({ error: "Gemini request failed" }) }}');
-  const denied = respond(`${title}: refuse`, [440, y + 280], 401, '={{ JSON.stringify({ error: "Not allowed" }) }}');
+    '={{ JSON.stringify({ error: "Gemini request failed", message: "The reading could not be finished. Wait a minute and try again.", retry_after_seconds: 60 }) }}');
+  const denied = respond(`${title}: refuse`, [440, y + 280], 401, '={{ JSON.stringify({ error: "Not allowed", message: "Invalid or missing secret header. Check your x-medibridge-secret header." }) }}');
 
   link(hook, guard);
   link(guard, code, 0);
