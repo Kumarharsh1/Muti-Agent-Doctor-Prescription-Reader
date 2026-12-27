@@ -59,12 +59,41 @@ n8n start
 
 ## Deploy the website on Render
 
+### Option A: Call Gemini directly (no n8n)
+
 1. Sign in at https://dashboard.render.com with GitHub.
 2. Choose **New → Blueprint** and pick this repository.
-3. Enter `N8N_URL`, the same `N8N_WEBHOOK_SECRET`, and optionally `GEMINI_API_KEY`. With the key set, the site still works when n8n is offline and says which route it used.
+3. Enter `GEMINI_API_KEY`, optionally `GEMINI_MODEL` and `GEMINI_FALLBACK_MODEL`. The site calls Gemini itself, so no n8n instance is needed.
 4. Choose **Apply** and wait for **Live**.
 
 The free plan sleeps when idle, so the first visit can take about a minute.
+
+### Option B: Call n8n via webhook
+
+You need both a website service and an n8n service on Render:
+
+1. Sign in at https://dashboard.render.com with GitHub.
+2. Choose **New → Blueprint** and pick this repository. The `render.yaml` creates two services:
+   - **medibridge-ai** — the frontend (Node web server)
+   - **medibridge-n8n** — n8n running this workflow (Docker)
+3. Add these environment variables to both services in the Render dashboard:
+
+| Variable | Website | n8n | Notes |
+|---|---|---|---|
+| `GEMINI_API_KEY` | optional | required | Get one at https://aistudio.google.com/apikey |
+| `GEMINI_MODEL` | optional | — | `gemini-3.5-flash-lite` |
+| `GEMINI_FALLBACK_MODEL` | optional | — | `gemini-3.5-flash-lite` |
+| `N8N_URL` | required | — | e.g. `https://medibridge-n8n.onrender.com` |
+| `N8N_WEBHOOK_SECRET` | required | required | Same long random string on both |
+| `N8N_BLOCK_ENV_ACCESS_IN_NODE` | — | required | `false` |
+| `N8N_OWNER_PASSWORD` | — | required | Your choice |
+| `N8N_INSTANCE_OWNER_EMAIL` | — | required | Your email |
+| `N8N_ENCRYPTION_KEY` | — | required | Any long random string |
+
+4. Choose **Apply** and wait for both services to be **Live**.
+5. In your n8n dashboard, import `n8n/medibridge-workflow.json` if it was not imported automatically, then **Publish** it.
+
+The n8n free tier may sleep when idle, so the first upload can take about a minute.
 
 ## Hosting n8n online
 
