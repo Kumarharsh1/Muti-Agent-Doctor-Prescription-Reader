@@ -1,7 +1,7 @@
 <div align="center">
 
   # 🩺 MediBridge AI
-  ### *Multi-Agent Medical Prescription Reader*
+  ### *Multi-Agent Doctor Prescription Reader & Multilingual Medical Assistant*
 
   <p align="center">
     <img src="https://img.shields.io/badge/Node.js-20%2B-brightgreen?logo=node.js" alt="Node.js">
@@ -15,7 +15,7 @@
 
   <br>
 
-  <!-- Animated Pipeline Diagram -->
+  <!-- Animated Typing SVG -->
   <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&size=20&duration=3000&pause=1000&color=F78200&center=true&vCenter=true&lines=Multi-Agent+Pipeline;Real-time+Transcription;Safety-First+Review;35+Language+Support" alt="Typing SVG" />
 
 </div>
@@ -24,7 +24,7 @@
 
 ## 🏗️ How MediBridge AI Works
 
-MediBridge uses a sophisticated two-agent sequential pipeline to maximize accuracy and patient safety.
+MediBridge uses a sophisticated **two-agent sequential pipeline** to maximize accuracy and patient safety.
 
 ```mermaid
 graph LR
@@ -46,54 +46,43 @@ graph LR
 
 | Agent | Responsibility | Key Rules |
 | :--- | :--- | :--- |
-| **Reader Agent** | Transcribes, translates & structures. | Never guesses handwriting; marks `unclear` items. |
-| **Safety Agent** | Generates pharmacist-ready checks & questions. | **Strict Rule:** Never alters clinical advice or dosages. |
+| **Reader Agent** | Transcribes, translates & structures prescription text. | Never guesses handwriting; marks `unclear` items explicitly. |
+| **Safety Agent** | Generates pharmacist-ready checks & patient questions. | **Strict Rule:** Never alters clinical advice or dosages. |
 
 ---
 
-## 🎨 Visualizing the Pipeline
+## 🚀 Quick Deployment Options
 
-*Imagine your prescription passing through this automated intelligent corridor:*
-
-<p align="center">
-  <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJ4ZzJ5eHRqOXJ4ZzJ5eHRqOXJ4ZzJ5eHRqOXJ4ZzJ5eHRqJmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/3o7TKVUn7iM8FMEU24/giphy.gif" alt="Pipeline Animation" width="300" />
-</p>
-
----
-
-## 🚀 Quick Deployment
-
-### Option A: Direct Gemini (Fastest)
-Deploy immediately to Render without needing an n8n instance. Perfect for testing.
+### Option A: Direct Gemini Mode (Fastest)
+Deploy immediately to Render without needing an n8n instance. Perfect for testing and fast setup.
 
 ### Option B: Professional n8n Setup
 For production-grade multi-agent orchestration, deploy both the frontend and the n8n Docker container using our `render.yaml` blueprint.
-
-> **Need help?** Check the detailed [deployment guide](#deploying-on-render) below.
 
 ---
 
 ## 📖 Deployment Guide
 
 ### Deploying on Render (Blueprints)
-1. Fork this repository.
-2. Connect your GitHub to [Render.com](https://dashboard.render.com).
-3. Select **New Blueprint Instance** and link your repo.
+1. Fork or clone this repository.
+2. Connect your GitHub account to [Render.com](https://dashboard.render.com).
+3. Select **New Blueprint Instance** and link your repository.
 4. Render will automatically detect `render.yaml` and spin up your frontend and n8n backend.
 
-*Ensure you configure these Environment Variables:*
-- `GEMINI_API_KEY`: Required for Gemini calls.
+*Required Environment Variables:*
+- `GEMINI_API_KEY`: Required for Gemini API access.
 - `N8N_URL`: Your deployed n8n URL.
 - `N8N_WEBHOOK_SECRET`: A secure, random string (must match frontend & n8n).
 
 ---
 
 ## 🛡️ Privacy & Safety
-- **No Persistence**: Files are processed in-memory and never stored on our servers.
-- **Data Privacy**: The file is sent directly to Gemini API.
-- **Safety First**: Always compare with the original document; we are an educational tool, not a doctor.
+- **No Persistence**: Files are processed entirely in-memory and never saved to disk.
+- **Data Privacy**: Files are sent securely via HTTPS directly to the Gemini API.
+- **Educational Tool**: Always compare with original prescriptions; this is an AI tool, not a medical professional.
 
 ---
+
 <p align="center">
   <sub>Built with ❤️ by Kumarharsh1</sub>
 </p>
