@@ -2,8 +2,9 @@ import express from 'express';
 import multer from 'multer';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { generate, LANGUAGES, READ_SCHEMA, REVIEW_SCHEMA, readPrompt, reviewPrompt } from './lib/gemini.js';
+import { LANGUAGES } from './lib/gemini.js';
 import { createLimiter } from './lib/limit.js';
+import { createEngine } from './lib/engine.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 
@@ -33,15 +34,16 @@ export function createApp({ env = process.env, fetchImpl = fetch } = {}) {
   app.use(express.static(path.join(root, 'public')));
   app.use('/fonts', express.static(path.join(root, 'node_modules', '@fontsource')));
   app.get('/healthz', (req, res) => res.send('ok'));
-  app.get('/api/status', (req, res) => res.json({ ready: Boolean(env.GEMINI_API_KEY) }));
+  const engine = createEngine({ env, fetchImpl });
+  app.get('/api/status', (req, res) => res.json({ ready: engine.ready }));
 
   const take = createLimiter({ daily: Number(env.DAILY_LIMIT) || 10, hourly: Number(env.HOURLY_LIMIT) || 4 });
-  const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 * 1024 * 1024, files: 1, fields: 2 } });
+  const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 3 * 1024 * 1024, files: 1, fields: 2 } });
 
   app.post('/api/analyze', upload.single('file'), async (req, res) => {
     const fail = (code, error) => res.status(code).json({ error });
     const language = LANGUAGES[req.body?.language];
-    if (!env.GEMINI_API_KEY) return fail(503, 'No Gemini key is set on the server. The sample still works.');
+    if (!engine.ready) return fail(503, 'Uploads are not set up on the server yet. The sample still works.');
     if (!language) return fail(400, 'Choose English, Hindi or French.');
     if (!req.file) return fail(400, 'Add a photo or PDF of a prescription.');
     const mimeType = sniff(req.file.buffer);
@@ -52,30 +54,17 @@ export function createApp({ env = process.env, fetchImpl = fetch } = {}) {
     // One JSON object per line, so the page can show which step is running.
     res.set({ 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
     const send = (event) => res.write(`${JSON.stringify(event)}\n`);
-    const common = {
-      apiKey: env.GEMINI_API_KEY,
-      models: [...new Set([env.GEMINI_MODEL || 'gemini-3.8-flash', env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite'])],
-      fetchImpl,
-    };
     try {
+      if (engine.usesN8n) send({ step: 'wake' });
+      const agents = await engine.pick();
       send({ step: 'read' });
-      const read = await generate({
-        ...common,
-        system: readPrompt(language),
-        schema: READ_SCHEMA,
-        parts: [{ inlineData: { mimeType, data: req.file.buffer.toString('base64') } }, { text: 'Transcribe this prescription.' }],
-      });
+      const read = await agents.read({ language, mimeType, data: req.file.buffer.toString('base64') });
       if (!read.data.is_prescription || !read.data.medicines?.length) {
         send({ error: 'No medicines could be read. Try a sharper, well-lit photo of the whole page.' });
       } else {
         send({ step: 'review' });
-        const review = await generate({
-          ...common,
-          system: reviewPrompt(language),
-          schema: REVIEW_SCHEMA,
-          parts: [{ text: JSON.stringify(read.data) }],
-        });
-        send({ result: { read: read.data, review: review.data, models: [...new Set([read.model, review.model])] } });
+        const review = await agents.review({ language, transcription: read.data });
+        send({ result: { read: read.data, review: review.data, models: [...new Set([read.model, review.model])], engine: agents.name } });
       }
     } catch (err) {
       console.error('analyze failed:', err.status ?? '', err.message); // never log file contents
@@ -90,7 +79,7 @@ export function createApp({ env = process.env, fetchImpl = fetch } = {}) {
 
   app.use((err, req, res, next) => {
     if (err instanceof multer.MulterError) {
-      return res.status(413).json({ error: 'Use one file smaller than 8 MB.' });
+      return res.status(413).json({ error: 'Use one file smaller than 3 MB.' });
     }
     console.error(err.message);
     res.status(500).json({ error: 'Something failed on the server. Try again.' });

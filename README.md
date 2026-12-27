@@ -12,9 +12,11 @@ Upload a photo or PDF of a prescription and get a report in English, Hindi or Fr
 The medicine table is built from step 1 alone, so step 2 cannot rewrite names or doses.
 
 ```
-browser ──file──▶ Express server ──▶ Gemini (read) ──▶ Gemini (review) ──▶ report
-                  holds the API key
+browser ──file──▶ web server ──▶ n8n: Reader agent ──▶ Gemini
+                              ──▶ n8n: Safety agent ──▶ Gemini ──▶ report
 ```
+
+The workflow is in [`n8n/medibridge-workflow.json`](n8n/medibridge-workflow.json), with a backup Gemini model on each agent's error path. It is generated from `lib/gemini.js` by `node scripts/build-workflow.js`. Without `N8N_URL`, the web server calls Gemini itself.
 
 ## Features
 
@@ -38,22 +40,44 @@ $env:GEMINI_API_KEY="your-key"; npm start
 
 Open http://localhost:3000. Run tests with `npm test` (they do not call Gemini).
 
-## Deploy on Render
+## Connect n8n
+
+1. In n8n, create a workflow, choose **Import from File**, pick `n8n/medibridge-workflow.json`, then **Publish**.
+2. Start n8n with these variables (Windows PowerShell shown). Choose any long random text as the secret.
+
+```powershell
+$env:GEMINI_API_KEY="your-key"
+$env:N8N_WEBHOOK_SECRET="your-long-random-secret"
+$env:N8N_BLOCK_ENV_ACCESS_IN_NODE="false"
+n8n start
+```
+
+`N8N_BLOCK_ENV_ACCESS_IN_NODE=false` lets every workflow in that n8n read environment variables.
+
+3. For a website on the internet to reach n8n on your computer, run `cloudflared tunnel --url http://localhost:5678` and use the address it prints as `N8N_URL`. A quick tunnel gets a new address each time, and your computer must stay on.
+
+## Deploy the website on Render
 
 1. Sign in at https://dashboard.render.com with GitHub.
-2. Choose **New → Blueprint** and pick this repository. Render reads `render.yaml`.
-3. When asked, paste your key into `GEMINI_API_KEY`.
-4. Choose **Apply** and wait for the status to show **Live**.
+2. Choose **New → Blueprint** and pick this repository.
+3. Enter `N8N_URL`, the same `N8N_WEBHOOK_SECRET`, and optionally `GEMINI_API_KEY`. With the key set, the site still works when n8n is offline and says which route it used.
+4. Choose **Apply** and wait for **Live**.
 
 The free plan sleeps when idle, so the first visit can take about a minute.
+
+## Hosting n8n online
+
+`n8n/Dockerfile` sets up n8n with the workflow already published. It needs at least 1 GB of memory: in tests it ran out at 512 MB, the size of Render's free plan. The Docker image build itself has not been tested. Set `GEMINI_API_KEY`, `N8N_WEBHOOK_SECRET`, `N8N_INSTANCE_OWNER_EMAIL`, `N8N_OWNER_PASSWORD` and `N8N_ENCRYPTION_KEY`.
 
 ## Settings
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `GEMINI_API_KEY` | none | Required for uploads. Set it only in Render or your shell. |
+| `N8N_URL` | none | Address of your n8n |
+| `N8N_WEBHOOK_SECRET` | none | Must match on the website and n8n |
+| `GEMINI_API_KEY` | none | On n8n: required. On the website: optional stand-in |
 | `GEMINI_MODEL` | `gemini-3.8-flash` | Model used first |
-| `GEMINI_FALLBACK_MODEL` | `gemini-3.5-flash-lite` | Used if the first is out of quota or unavailable |
+| `GEMINI_FALLBACK_MODEL` | `gemini-3.5-flash-lite` | Used if the first fails |
 | `DAILY_LIMIT` | `10` | Reports per day for the whole site |
 | `HOURLY_LIMIT` | `4` | Reports per visitor per hour |
 
@@ -61,4 +85,4 @@ The limits are held in memory and reset when the server restarts.
 
 ## Privacy
 
-The server keeps the file in memory only and does not save or log it. The file is sent to Google Gemini, and free tiers may use it to improve Google's products. Do not upload real patient data.
+The website keeps the file in memory only and does not save or log it, and the workflow is set not to save execution data. The file is sent to Google Gemini, and free tiers may use it to improve Google's products. Do not upload real patient data.

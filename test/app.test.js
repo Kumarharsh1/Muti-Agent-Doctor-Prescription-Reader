@@ -66,3 +66,31 @@ test('limiter caps each visitor and the whole site', () => {
   assert.equal(take('b'), null);
   assert.match(take('c'), /today/);
 });
+
+test('sends both steps to n8n with the secret when N8N_URL is set', async () => {
+  const seen = [];
+  const fetchImpl = async (url, options = {}) => {
+    seen.push([url, options.headers?.['x-medibridge-secret']]);
+    if (url.endsWith('/healthz/readiness')) return new Response('ok');
+    return reply(url.endsWith('-read') ? READ : { summary: 'from n8n', observations: [], questions: [] });
+  };
+  const env = { N8N_URL: 'https://n8n.example/', N8N_WEBHOOK_SECRET: 's' };
+  const { lines } = await post(createApp({ env, fetchImpl }));
+  assert.deepEqual(seen, [
+    ['https://n8n.example/healthz/readiness', undefined],
+    ['https://n8n.example/webhook/medibridge-read', 's'],
+    ['https://n8n.example/webhook/medibridge-review', 's'],
+  ]);
+  assert.equal(lines.at(-1).result.engine, 'n8n');
+});
+
+test('falls back to direct Gemini only when n8n is unreachable', async () => {
+  let calls = 0;
+  const fetchImpl = async (url) => {
+    if (url.startsWith('https://n8n.example')) throw new Error('offline');
+    return reply(++calls === 1 ? READ : { summary: 'direct', observations: [], questions: [] });
+  };
+  const env = { N8N_URL: 'https://n8n.example', N8N_WEBHOOK_SECRET: 's', GEMINI_API_KEY: 'k', N8N_WAKE_TRIES: '1' };
+  const { lines } = await post(createApp({ env, fetchImpl }));
+  assert.equal(lines.at(-1).result.engine, 'gemini');
+});

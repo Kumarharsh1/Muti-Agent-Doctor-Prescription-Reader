@@ -101,9 +101,29 @@ function progress(step, message) {
   $('#pipeline').dataset.step = step;
   $('#status').textContent = message;
 }
-function choose(next) {
-  if (!next) return;
-  if (next.size > 8 * 1024 * 1024) return fail('Use one file smaller than 8 MB.');
+// Phone photos are large and n8n runs on a small server, so shrink them in the browser first.
+async function shrink(original) {
+  if (!original.type.startsWith('image/')) return original;
+  try {
+    const bitmap = await createImageBitmap(original);
+    const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && original.size <= 1024 * 1024) return original;
+    const canvas = el('canvas', { width: Math.round(bitmap.width * scale), height: Math.round(bitmap.height * scale) });
+    const g = canvas.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.85));
+    return new File([blob], original.name.replace(/\.\w+$/, '.jpg'), { type: 'image/jpeg' });
+  } catch {
+    return original; // the server checks the file again
+  }
+}
+
+async function choose(picked) {
+  if (!picked) return;
+  const next = await shrink(picked);
+  if (next.size > 3 * 1024 * 1024) return fail('Use a photo, or a PDF smaller than 3 MB.');
   file = next;
   fail('');
   $('#file-name').textContent = file.name;
@@ -145,6 +165,7 @@ form.addEventListener('submit', async (e) => {
       for (const l of lines.filter(Boolean)) {
         const event = JSON.parse(l);
         if (event.error) throw new Error(event.error);
+        if (event.step === 'wake') progress('read', 'Connecting to the n8n workflow…');
         if (event.step === 'read') progress('read', 'Reader agent is reading the prescription…');
         if (event.step === 'review') progress('review', 'Safety agent is checking what to confirm…');
         if (event.result) result = event.result;
@@ -152,7 +173,7 @@ form.addEventListener('submit', async (e) => {
       if (done) break;
     }
     if (!result) throw new Error('The connection closed early. Try again.');
-    progress('done', `Report ready. Read by ${result.models.join(' and ')}.`);
+    progress('done', `Report ready. Read by ${result.models.join(' and ')}${result.engine === 'n8n' ? ' through n8n' : ''}.`);
     render(result, language);
   } catch (err) {
     progress('idle', '');
@@ -188,5 +209,5 @@ for (let i = 0; i < 9; i += 1) {
 }
 
 fetch('/api/status').then((r) => r.json()).then(({ ready }) => {
-  if (!ready) fail('Uploads are off because no Gemini key is set on the server. The sample report still works.');
+  if (!ready) fail('Uploads are off until the server is set up. The sample report still works.');
 }).catch(() => {});
