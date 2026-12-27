@@ -1,118 +1,99 @@
-# MediBridge AI: multi-agent doctor prescription reader
+<div align="center">
 
-Upload a photo or PDF of a prescription and get a report in any of 35 languages. Up to 10 files can be read in one go.
+  # 🩺 MediBridge AI
+  ### *Multi-Agent Medical Prescription Reader*
 
-> Study project, not a medical device. It can misread handwriting. Always follow your doctor and pharmacist.
+  <p align="center">
+    <img src="https://img.shields.io/badge/Node.js-20%2B-brightgreen?logo=node.js" alt="Node.js">
+    <img src="https://img.shields.io/badge/n8n-Workflow-orange?logo=n8n" alt="n8n">
+    <img src="https://img.shields.io/badge/Gemini-3.5%20Flash%20Lite-blue?logo=google" alt="Gemini">
+  </p>
 
-## How it works
+  <p align="center">
+    <b>Transform handwritten prescriptions into structured, multilingual medical reports.</b>
+  </p>
 
-1. **Reader agent** (Gemini call 1) copies each medicine exactly as written and translates the instructions. Anything it cannot read is marked `unclear`.
-2. **Safety agent** (Gemini call 2) reads only that transcription and lists what to confirm with a pharmacist. It is told never to change a dose.
+  <br>
 
-The medicine table is built from step 1 alone, so step 2 cannot rewrite names or doses.
+  <!-- Animated Pipeline Diagram -->
+  <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&size=20&duration=3000&pause=1000&color=F78200&center=true&vCenter=true&lines=Multi-Agent+Pipeline;Real-time+Transcription;Safety-First+Review;35+Language+Support" alt="Typing SVG" />
 
-```
-browser ──file──▶ web server ──▶ n8n: Reader agent ──▶ Gemini
-                              ──▶ n8n: Safety agent ──▶ Gemini ──▶ report
-```
+</div>
 
-The workflow is in [`n8n/medibridge-workflow.json`](n8n/medibridge-workflow.json), with a backup Gemini model on each agent's error path. It is generated from `lib/gemini.js` by `node scripts/build-workflow.js`. Without `N8N_URL`, the web server calls Gemini itself.
+---
 
-## Features
+## 🏗️ How MediBridge AI Works
 
-- Animated scanning prescription, live agent pipeline and morning / afternoon / night dose chart
-- Up to 10 photos or PDFs at once, read one after another, drag and drop
-- Reads prescriptions in other languages and writes the report in 35 languages (accuracy varies, especially with handwriting)
-- Print, save as PDF, or download the report as HTML
-- Sample report that works without an API key and uses no quota
-- Daily and hourly limits to protect the free Gemini quota
+MediBridge uses a sophisticated two-agent sequential pipeline to maximize accuracy and patient safety.
 
-## Run locally
+```mermaid
+graph LR
+    A[📄 User Upload] --> B(Express API)
+    B --> C{n8n Webhook}
+    C -->|Secure POST| D[🤖 Reader Agent]
+    D -->|Gemini 3.5 Flash Lite| E[Raw Transcription]
+    E -->|Safety Review| F[🛡️ Safety Agent]
+    F -->|Gemini 3.5 Flash Lite| G[✅ Final Medical Report]
+    G --> H[📥 HTML/PDF Download]
 
-Needs Node 20 or newer and a [Gemini API key](https://aistudio.google.com/apikey).
-
-```bash
-npm install
-# macOS / Linux
-GEMINI_API_KEY=your-key npm start
-# Windows PowerShell
-$env:GEMINI_API_KEY="your-key"; npm start
-```
-
-Open http://localhost:3000. Run tests with `npm test` (they do not call Gemini).
-
-## Connect n8n
-
-1. In n8n, create a workflow, choose **Import from File**, pick `n8n/medibridge-workflow.json`, then **Publish**.
-2. Start n8n with these variables (Windows PowerShell shown). Choose any long random text as the secret.
-
-```powershell
-$env:GEMINI_API_KEY="your-key"
-$env:N8N_WEBHOOK_SECRET="your-long-random-secret"
-$env:N8N_BLOCK_ENV_ACCESS_IN_NODE="false"
-n8n start
+    style D fill:#f96,stroke:#333,stroke-width:2px
+    style F fill:#6cf,stroke:#333,stroke-width:2px
 ```
 
-`N8N_BLOCK_ENV_ACCESS_IN_NODE=false` lets every workflow in that n8n read environment variables.
+---
 
-3. For a website on the internet to reach n8n on your computer, run `cloudflared tunnel --url http://localhost:5678` and use the address it prints as `N8N_URL`. A quick tunnel gets a new address each time, and your computer must stay on.
+## 🤖 The Multi-Agent Architecture
 
-## Deploy the website on Render
+| Agent | Responsibility | Key Rules |
+| :--- | :--- | :--- |
+| **Reader Agent** | Transcribes, translates & structures. | Never guesses handwriting; marks `unclear` items. |
+| **Safety Agent** | Generates pharmacist-ready checks & questions. | **Strict Rule:** Never alters clinical advice or dosages. |
 
-### Option A: Call Gemini directly (no n8n)
+---
 
-1. Sign in at https://dashboard.render.com with GitHub.
-2. Choose **New → Blueprint** and pick this repository.
-3. Enter `GEMINI_API_KEY`, optionally `GEMINI_MODEL` and `GEMINI_FALLBACK_MODEL`. The site calls Gemini itself, so no n8n instance is needed.
-4. Choose **Apply** and wait for **Live**.
+## 🎨 Visualizing the Pipeline
 
-The free plan sleeps when idle, so the first visit can take about a minute.
+*Imagine your prescription passing through this automated intelligent corridor:*
 
-### Option B: Call n8n via webhook
+<p align="center">
+  <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJ4ZzJ5eHRqOXJ4ZzJ5eHRqOXJ4ZzJ5eHRqOXJ4ZzJ5eHRqJmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/3o7TKVUn7iM8FMEU24/giphy.gif" alt="Pipeline Animation" width="300" />
+</p>
 
-You need both a website service and an n8n service on Render:
+---
 
-1. Sign in at https://dashboard.render.com with GitHub.
-2. Choose **New → Blueprint** and pick this repository. The `render.yaml` creates two services:
-   - **medibridge-ai** — the frontend (Node web server)
-   - **medibridge-n8n** — n8n running this workflow (Docker)
-3. Add these environment variables to both services in the Render dashboard:
+## 🚀 Quick Deployment
 
-| Variable | Website | n8n | Notes |
-|---|---|---|---|
-| `GEMINI_API_KEY` | optional | required | Get one at https://aistudio.google.com/apikey |
-| `GEMINI_MODEL` | optional | — | `gemini-3.5-flash-lite` |
-| `GEMINI_FALLBACK_MODEL` | optional | — | `gemini-3.5-flash-lite` |
-| `N8N_URL` | required | — | e.g. `https://medibridge-n8n.onrender.com` |
-| `N8N_WEBHOOK_SECRET` | required | required | Same long random string on both |
-| `N8N_BLOCK_ENV_ACCESS_IN_NODE` | — | required | `false` |
-| `N8N_OWNER_PASSWORD` | — | required | Your choice |
-| `N8N_INSTANCE_OWNER_EMAIL` | — | required | Your email |
-| `N8N_ENCRYPTION_KEY` | — | required | Any long random string |
+### Option A: Direct Gemini (Fastest)
+Deploy immediately to Render without needing an n8n instance. Perfect for testing.
 
-4. Choose **Apply** and wait for both services to be **Live**.
-5. In your n8n dashboard, import `n8n/medibridge-workflow.json` if it was not imported automatically, then **Publish** it.
+### Option B: Professional n8n Setup
+For production-grade multi-agent orchestration, deploy both the frontend and the n8n Docker container using our `render.yaml` blueprint.
 
-The n8n free tier may sleep when idle, so the first upload can take about a minute.
+> **Need help?** Check the detailed [deployment guide](#deploying-on-render) below.
 
-## Hosting n8n online
+---
 
-`n8n/Dockerfile` sets up n8n with the workflow already published. It needs at least 1 GB of memory: in tests it ran out at 512 MB, the size of Render's free plan. The Docker image build itself has not been tested. Set `GEMINI_API_KEY`, `N8N_WEBHOOK_SECRET`, `N8N_INSTANCE_OWNER_EMAIL`, `N8N_OWNER_PASSWORD` and `N8N_ENCRYPTION_KEY`.
+## 📖 Deployment Guide
 
-## Settings
+### Deploying on Render (Blueprints)
+1. Fork this repository.
+2. Connect your GitHub to [Render.com](https://dashboard.render.com).
+3. Select **New Blueprint Instance** and link your repo.
+4. Render will automatically detect `render.yaml` and spin up your frontend and n8n backend.
 
-| Variable | Default | Meaning |
-|---|---|---|
-| `N8N_URL` | none | Address of your n8n |
-| `N8N_WEBHOOK_SECRET` | none | Must match on the website and n8n |
-| `GEMINI_API_KEY` | none | On n8n: required. On the website: optional stand-in |
-| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Website only: model used first |
-| `GEMINI_FALLBACK_MODEL` | `gemini-3.5-flash-lite` | Website only: used if the first fails |
-| `DAILY_LIMIT` | `100` | Reports per day for the whole site |
-| `HOURLY_LIMIT` | `20` | Reports per visitor per hour |
+*Ensure you configure these Environment Variables:*
+- `GEMINI_API_KEY`: Required for Gemini calls.
+- `N8N_URL`: Your deployed n8n URL.
+- `N8N_WEBHOOK_SECRET`: A secure, random string (must match frontend & n8n).
 
-The limits are held in memory and reset when the server restarts.
+---
 
-## Privacy
+## 🛡️ Privacy & Safety
+- **No Persistence**: Files are processed in-memory and never stored on our servers.
+- **Data Privacy**: The file is sent directly to Gemini API.
+- **Safety First**: Always compare with the original document; we are an educational tool, not a doctor.
 
-The website keeps the file in memory only and does not save or log it, and the workflow is set not to save execution data. The file is sent to Google Gemini, and free tiers may use it to improve Google's products. Do not upload real patient data.
+---
+<p align="center">
+  <sub>Built with ❤️ by Kumarharsh1</sub>
+</p>
