@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediBridge AI: read a prescription in your language</title>
-<meta name="description" content="Upload a prescription photo or PDF and get it in English, Hindi or French, with points to check with your pharmacist.">
+<meta name="description" content="Upload a prescription photo or PDF and get it in your language, with points to check with your pharmacist.">
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/fonts/atkinson-hyperlegible/400.css">
 <link rel="stylesheet" href="/fonts/atkinson-hyperlegible/700.css">
@@ -20,7 +20,7 @@
     <div class="intro">
       <p class="brand"><img src="/favicon.svg" alt="" width="28" height="28">MediBridge AI</p>
       <h1>Read your prescription in your own language</h1>
-      <p class="lead">Upload a photo or PDF. Get each medicine laid out clearly, with anything unreadable marked for your pharmacist.</p>
+      <p class="lead">Upload up to 10 photos or PDFs. Get each medicine laid out clearly, with anything unreadable marked for your pharmacist.</p>
       <div class="actions">
         <a class="button primary" href="#upload">Upload a prescription</a>
         <button class="button ghost" type="button" data-sample>See a sample report</button>
@@ -49,24 +49,19 @@
 
 <main>
   <section id="upload" class="wrap section">
-    <h2>Add your prescription</h2>
+    <h2>Add your prescriptions</h2>
     <p class="note" id="privacy">Your file is sent to Google Gemini to be read and is not saved by this site. Free Gemini tiers may use it to improve Google's products, so cover names and other private details first.</p>
     <form id="form">
       <label class="drop" id="drop">
-        <input type="file" name="file" id="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+        <input type="file" name="file" id="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf">
         <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><path d="M16 6h22l12 12v40H16z" fill="#fff" stroke="currentColor" stroke-width="3"/><path d="M38 6v12h12" fill="none" stroke="currentColor" stroke-width="3"/><path class="arrow" d="M32 48V28m-8 8 8-8 8 8" fill="none" stroke="#f2625a" stroke-width="4" stroke-linecap="round"/></svg>
-        <strong id="file-name">Choose a file or drop it here</strong>
+        <strong id="file-name">Choose up to 10 files or drop them here</strong>
         <span>Photos are resized for you. PDFs up to 3 MB</span>
-        <img id="thumb" alt="Preview of your file" hidden>
       </label>
+      <ul class="queue" id="queue" aria-label="Chosen files"></ul>
       <div class="controls">
-        <fieldset>
-          <legend>Report language</legend>
-          <label><input type="radio" name="language" value="en" checked><span>English</span></label>
-          <label><input type="radio" name="language" value="hi"><span>हिन्दी</span></label>
-          <label><input type="radio" name="language" value="fr"><span>Français</span></label>
-        </fieldset>
-        <button class="button primary" type="submit" id="go">Read prescription</button>
+        <label class="pick">Report language<select name="language" id="language"></select></label>
+        <button class="button primary" type="submit" id="go">Read prescriptions</button>
       </div>
       <p class="error" id="error" role="alert" hidden></p>
     </form>

@@ -14,10 +14,10 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
-        value: gemini-3.8-flash
-      - key: GEMINI_FALLBACK_MODEL
         value: gemini-3.5-flash-lite
+      - key: GEMINI_FALLBACK_MODEL
+        value: gemini-3.8-flash
       - key: DAILY_LIMIT
-        value: "10"
+        value: "100"
       - key: HOURLY_LIMIT
-        value: "4"
+        value: "20"

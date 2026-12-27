@@ -24,7 +24,7 @@ const respond = (name, position, code, body) => add(name, 'respondToWebhook', 1.
 function gemini(name, position, model) {
   return add(name, 'httpRequest', 4.2, position, {
     method: 'POST',
-    url: `={{ $env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com' }}/v1beta/models/{{ ${model} }}:generateContent`,
+    url: `={{ $env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com' }}/v1beta/models/${model}:generateContent`,
     sendHeaders: true,
     headerParameters: { parameters: [{ name: 'x-goog-api-key', value: '={{ $env.GEMINI_API_KEY }}' }] },
     sendBody: true,
@@ -55,10 +55,10 @@ function agent({ key, title, y, prompt, schema, parts }) {
   contents: [ { role: 'user', parts: ${parts} } ],
   generationConfig: { responseMimeType: 'application/json', responseSchema: ${pretty(schema)} }
 } })`);
-  const main = gemini(`${title} agent (Gemini)`, [660, y], "$env.GEMINI_MODEL || 'gemini-3.8-flash'");
+  const main = gemini(`${title} agent (Gemini)`, [660, y], 'gemini-3.5-flash-lite');
   const retry = setBody(`${title}: reuse request`, [880, y + 140],
     `JSON.stringify({ body: $('${title}: build request').first().json.body })`);
-  const backup = gemini(`${title} backup model`, [1100, y + 140], "$env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite'");
+  const backup = gemini(`${title} backup model`, [1100, y + 140], 'gemini-3.8-flash');
   const ok = respond(`${title}: send answer`, [1320, y], 200, '={{ JSON.stringify($json) }}');
   const failed = respond(`${title}: send error`, [1320, y + 280], '={{ Number($json.error?.status) || 502 }}',
     '={{ JSON.stringify({ error: "Gemini request failed" }) }}');

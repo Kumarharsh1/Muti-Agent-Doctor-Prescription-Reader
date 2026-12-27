@@ -37,14 +37,15 @@ export function createApp({ env = process.env, fetchImpl = fetch } = {}) {
   const engine = createEngine({ env, fetchImpl });
   app.get('/api/status', (req, res) => res.json({ ready: engine.ready }));
 
-  const take = createLimiter({ daily: Number(env.DAILY_LIMIT) || 10, hourly: Number(env.HOURLY_LIMIT) || 4 });
+  const take = createLimiter({ daily: Number(env.DAILY_LIMIT) || 100, hourly: Number(env.HOURLY_LIMIT) || 20 });
   const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 3 * 1024 * 1024, files: 1, fields: 2 } });
 
   app.post('/api/analyze', upload.single('file'), async (req, res) => {
     const fail = (code, error) => res.status(code).json({ error });
-    const language = LANGUAGES[req.body?.language];
+    const code = String(req.body?.language ?? '');
+    const language = Object.hasOwn(LANGUAGES, code) ? LANGUAGES[code] : null;
     if (!engine.ready) return fail(503, 'Uploads are not set up on the server yet. The sample still works.');
-    if (!language) return fail(400, 'Choose English, Hindi or French.');
+    if (!language) return fail(400, 'Choose a report language from the list.');
     if (!req.file) return fail(400, 'Add a photo or PDF of a prescription.');
     const mimeType = sniff(req.file.buffer);
     if (!mimeType) return fail(415, 'Use a JPG, PNG, WEBP or PDF file.');

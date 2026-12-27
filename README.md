@@ -1,6 +1,6 @@
 # MediBridge AI: multi-agent doctor prescription reader
 
-Upload a photo or PDF of a prescription and get a report in English, Hindi or French.
+Upload a photo or PDF of a prescription and get a report in any of 35 languages. Up to 10 files can be read in one go.
 
 > Study project, not a medical device. It can misread handwriting. Always follow your doctor and pharmacist.
 
@@ -21,7 +21,8 @@ The workflow is in [`n8n/medibridge-workflow.json`](n8n/medibridge-workflow.json
 ## Features
 
 - Animated scanning prescription, live agent pipeline and morning / afternoon / night dose chart
-- Photo and PDF upload, drag and drop
+- Up to 10 photos or PDFs at once, read one after another, drag and drop
+- Reads prescriptions in other languages and writes the report in 35 languages (accuracy varies, especially with handwriting)
 - Print, save as PDF, or download the report as HTML
 - Sample report that works without an API key and uses no quota
 - Daily and hourly limits to protect the free Gemini quota
@@ -76,10 +77,10 @@ The free plan sleeps when idle, so the first visit can take about a minute.
 | `N8N_URL` | none | Address of your n8n |
 | `N8N_WEBHOOK_SECRET` | none | Must match on the website and n8n |
 | `GEMINI_API_KEY` | none | On n8n: required. On the website: optional stand-in |
-| `GEMINI_MODEL` | `gemini-3.8-flash` | Model used first |
-| `GEMINI_FALLBACK_MODEL` | `gemini-3.5-flash-lite` | Used if the first fails |
-| `DAILY_LIMIT` | `10` | Reports per day for the whole site |
-| `HOURLY_LIMIT` | `4` | Reports per visitor per hour |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Website only: model used first |
+| `GEMINI_FALLBACK_MODEL` | `gemini-3.8-flash` | Website only: used if the first fails |
+| `DAILY_LIMIT` | `100` | Reports per day for the whole site |
+| `HOURLY_LIMIT` | `20` | Reports per visitor per hour |
 
 The limits are held in memory and reset when the server restarts.
 
