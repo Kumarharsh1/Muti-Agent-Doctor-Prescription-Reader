@@ -15,28 +15,31 @@
 
 </div>
 
+<img src="docs/agents.svg" alt="Animation of the Reader agent and the Safety agent working" width="100%">
+
 > [!IMPORTANT]
 > This is a study project, not a medical device. It can misread handwriting. Always follow your doctor and pharmacist.
 
+<img src="docs/wave.svg" alt="" width="100%">
+
 ## ✨ What it does
 
-| | Feature |
-|:-:|---|
-| 📚 | Up to **10 photos or PDFs** at once, read one after another |
-| 🌍 | Reports in **35 languages** (accuracy varies, especially with handwriting) |
-| 🌗 | Morning, afternoon and night **dose chart** |
-| 🔍 | Anything unreadable is marked **unclear**, never guessed on purpose |
-| 🖨️ | Print, save as PDF, or download the report |
-| 🧪 | **Sample report** that needs no API key |
+<img src="docs/features.svg" alt="Up to 10 files, 35 report languages, two AI agents, dose chart, unclear marking, print or download" width="100%">
+
+A sample report works without any API key.
 
 <div align="center">
 <img src="docs/report.png" alt="Sample report made from made-up data" width="80%">
 <br><sub>Sample report with made-up data</sub>
 </div>
 
+<img src="docs/wave.svg" alt="" width="100%">
+
 ## 🧭 How it works
 
 <img src="docs/journey.svg" alt="Browser, web server, Reader agent, Safety agent, report" width="100%">
+
+<img src="docs/wave.svg" alt="" width="100%">
 
 ## 🔗 How n8n is used
 
@@ -54,6 +57,8 @@ n8n is the **orchestrator**. The website never needs to know the prompts: it cal
 | **Send answer / error** | Returns the result to the website |
 
 The workflow file is [`n8n/medibridge-workflow.json`](n8n/medibridge-workflow.json). It is generated from the prompts in `lib/gemini.js` by `node scripts/build-workflow.js`.
+
+<img src="docs/wave.svg" alt="" width="100%">
 
 ## 🤖 The two agents
 
@@ -106,6 +111,8 @@ sequenceDiagram
 ```
 
 If n8n cannot be reached and `GEMINI_API_KEY` is set on the website, the server calls Gemini directly and the page says which route it used.
+
+<img src="docs/wave.svg" alt="" width="100%">
 
 ## 🚀 Run it yourself
 
@@ -163,6 +170,8 @@ n8n start
 | `HOURLY_LIMIT` | Reports per visitor per hour (default 20) |
 
 </details>
+
+<img src="docs/wave.svg" alt="" width="100%">
 
 ## 🔒 Privacy
 
